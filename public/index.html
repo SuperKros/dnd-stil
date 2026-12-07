@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#1b1916">
+<title>Ігровий стіл</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<!-- ГОЛОВНА: створення столів -->
+<main id="home" class="home" hidden>
+  <section class="hero">
+    <div class="hero-text">
+      <h1>Ігровий стіл</h1>
+      <p class="lead">Безкоштовний онлайн-стіл для D&amp;D. Створіть гру, надішліть посилання гравцям і грайте з комп'ютера чи телефона.</p>
+      <form id="createForm" class="card">
+        <h2>Новий стіл</h2>
+        <label>Назва гри<input id="cTitle" maxlength="80" placeholder="Напр. Копальні Фанделвера" required></label>
+        <label>Ваше ім'я (ГМ)<input id="cName" maxlength="30" placeholder="Майстер" required></label>
+        <button class="btn primary" type="submit">Створити гру</button>
+        <p id="cErr" class="err" hidden></p>
+      </form>
+    </div>
+    <svg class="hero-art" viewBox="0 0 400 320" aria-hidden="true">
+      <defs>
+        <pattern id="hg" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#2a2118" stroke-opacity=".25"/></pattern>
+        <radialGradient id="hl" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#f6eedb"/><stop offset="1" stop-color="#d9c7a0"/></radialGradient>
+      </defs>
+      <rect x="20" y="20" width="360" height="280" rx="10" fill="url(#hl)"/>
+      <rect x="20" y="20" width="360" height="280" rx="10" fill="url(#hg)"/>
+      <path d="M60 220 C120 170 150 250 220 200 S330 120 360 160" fill="none" stroke="#7a6243" stroke-width="10" stroke-linecap="round" opacity=".35"/>
+      <rect x="250" y="60" width="90" height="70" fill="#8c7656" opacity=".35"/>
+      <g><circle cx="120" cy="140" r="18" fill="#b3322a"/><circle cx="120" cy="140" r="18" fill="none" stroke="#f6eedb" stroke-width="3"/></g>
+      <g><circle cx="160" cy="180" r="18" fill="#4f6b4a"/><circle cx="160" cy="180" r="18" fill="none" stroke="#f6eedb" stroke-width="3"/></g>
+      <g><circle cx="280" cy="100" r="34" fill="#2a2118"/><circle cx="280" cy="100" r="34" fill="none" stroke="#b3322a" stroke-width="4"/></g>
+      <g transform="translate(300 230) rotate(-12)"><polygon points="0,-34 30,-17 30,17 0,34 -30,17 -30,-17" fill="#b3322a"/><polygon points="0,-34 30,-17 0,0 -30,-17" fill="#d0473e"/><text x="0" y="12" text-anchor="middle" font-family="Alegreya SC,serif" font-size="26" fill="#f6eedb">20</text></g>
+    </svg>
+  </section>
+  <section id="mine" class="mine" hidden>
+    <h2>Мої столи на цьому пристрої</h2>
+    <ul id="mineList"></ul>
+  </section>
+</main>
+
+<!-- СТІЛ -->
+<div id="room" class="room" hidden>
+  <header class="topbar">
+    <a href="/" class="home-link" title="На головну" aria-label="На головну">
+      <svg viewBox="0 0 24 24"><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="currentColor"/></svg>
+    </a>
+    <div class="ttl"><b id="rTitle">…</b><span id="rRole" class="role"></span></div>
+    <div id="online" class="online"></div>
+    <span id="conn" class="conn" title="З'єднання"></span>
+    <button id="bInvite" class="btn" aria-label="Запросити"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M19 8v6M22 11h-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tx">Запросити</span></button>
+    <button id="bScene" class="btn gm-only" aria-label="Сцена"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tx">Сцена</span></button>
+    <button id="bToken" class="btn" aria-label="Додати токен"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tx">Токен</span></button>
+    <button id="bChat" class="btn chat-toggle" aria-label="Чат і кубики"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="tx">Чат</span><span id="unread" class="badge" hidden></span></button>
+  </header>
+
+  <div class="stage">
+    <div class="board-wrap" id="boardWrap">
+      <canvas id="board"></canvas>
+      <div id="empty" class="empty" hidden></div>
+      <div id="tokBar" class="tokbar" hidden>
+        <b id="tbName"></b>
+        <button class="btn" id="tbEdit">Змінити</button>
+        <button class="btn" id="tbDel">Видалити</button>
+        <button class="btn icon" id="tbClose" aria-label="Закрити">✕</button>
+      </div>
+      <div class="zoom">
+        <button class="btn icon" id="zIn" aria-label="Наблизити">+</button>
+        <button class="btn icon" id="zOut" aria-label="Віддалити">−</button>
+        <button class="btn icon" id="zFit" aria-label="Показати всю карту">⤢</button>
+      </div>
+    </div>
+
+    <aside class="side" id="side">
+      <div class="side-head"><b>Чат і кубики</b><button class="btn icon close-side" id="sideClose" aria-label="Закрити">✕</button></div>
+      <ol id="log" class="log" aria-live="polite"></ol>
+      <div class="dice">
+        <div class="dice-row" id="diceRow"></div>
+        <div class="dice-row">
+          <label class="mod">Мод.<input id="dMod" type="number" inputmode="numeric" value="0" step="1"></label>
+          <button class="btn" id="dAdv" title="2d20, кращий">Перевага</button>
+          <button class="btn" id="dDis" title="2d20, гірший">Перешкода</button>
+          <label class="chk"><input type="checkbox" id="dGm"> Лише ГМ</label>
+        </div>
+      </div>
+      <form id="chatForm" class="chat-form">
+        <input id="chatIn" maxlength="1000" autocomplete="off" placeholder="Повідомлення або /r 2d6+3">
+        <button class="btn primary" type="submit">↵</button>
+      </form>
+    </aside>
+  </div>
+</div>
+
+<!-- Діалоги -->
+<dialog id="dJoin" class="dlg">
+  <form method="dialog" id="joinForm">
+    <h2 id="joinTitle">Вхід до гри</h2>
+    <label>Ваше ім'я<input id="jName" maxlength="30" required autocomplete="nickname"></label>
+    <label>Ваш колір<input id="jColor" type="color" value="#2e86de"></label>
+    <button class="btn primary" type="submit">Увійти</button>
+  </form>
+</dialog>
+
+<dialog id="dInvite" class="dlg">
+  <form method="dialog">
+    <h2>Запросити гравців</h2>
+    <p>Надішліть це посилання гравцям:</p>
+    <div class="copy"><input id="invLink" readonly><button class="btn" type="button" data-copy="invLink">Копіювати</button></div>
+    <div class="gm-only">
+      <p>Посилання ГМ для інших ваших пристроїв. <b>Не давайте його гравцям.</b></p>
+      <div class="copy"><input id="gmLink" readonly><button class="btn" type="button" data-copy="gmLink">Копіювати</button></div>
+    </div>
+    <button class="btn primary" value="ok">Готово</button>
+  </form>
+</dialog>
+
+<dialog id="dScene" class="dlg">
+  <form method="dialog" id="sceneForm">
+    <h2>Сцена</h2>
+    <label>Назва гри<input id="sTitle" maxlength="80"></label>
+    <div class="field">
+      <span>Карта</span>
+      <div class="row"><label class="btn file">Завантажити зображення<input type="file" id="sMap" accept="image/*" hidden></label><button class="btn" type="button" id="sMapDel">Прибрати</button></div>
+      <small id="sMapInfo"></small>
+    </div>
+    <label>Розмір клітинки, пікс.: <output id="oSize"></output><input type="range" id="sSize" min="20" max="300" step="1"></label>
+    <div class="row2">
+      <label>Зсув X<input type="range" id="sOx" min="-150" max="150"></label>
+      <label>Зсув Y<input type="range" id="sOy" min="-150" max="150"></label>
+    </div>
+    <div class="row2">
+      <label>Колір сітки<input type="color" id="sColor"></label>
+      <label>Прозорість<input type="range" id="sAlpha" min="0" max="1" step="0.05"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="sShow"> Показувати сітку</label>
+    <label class="chk"><input type="checkbox" id="sSnap"> Прилипання токенів до сітки</label>
+    <div class="row"><button class="btn" type="button" id="sClear">Очистити чат</button><button class="btn primary" value="ok">Готово</button></div>
+  </form>
+</dialog>
+
+<dialog id="dTok" class="dlg">
+  <form method="dialog" id="tokForm">
+    <h2 id="tkHead">Токен</h2>
+    <label>Ім'я<input id="tkName" maxlength="40" required></label>
+    <div class="row2">
+      <label>Колір<input type="color" id="tkColor" value="#b3322a"></label>
+      <label>Розмір (клітинок)<select id="tkSize"><option value="0.5">½ (крихітний)</option><option value="1" selected>1 (малий/середній)</option><option value="2">2 (великий)</option><option value="3">3 (величезний)</option><option value="4">4 (гігантський)</option></select></label>
+    </div>
+    <label>Хіти (необов'язково)<input id="tkHp" maxlength="16" placeholder="напр. 27/31"></label>
+    <div class="field">
+      <span>Зображення</span>
+      <div class="row"><label class="btn file">Обрати картинку<input type="file" id="tkImg" accept="image/*" hidden></label><button class="btn" type="button" id="tkImgDel">Без картинки</button></div>
+      <img id="tkPrev" class="tkprev" alt="" hidden>
+    </div>
+    <div class="gm-only">
+      <label>Хто може рухати<select id="tkOwner"></select></label>
+      <label class="chk"><input type="checkbox" id="tkHidden"> Прихований від гравців</label>
+    </div>
+    <p id="tkErr" class="err" hidden></p>
+    <div class="row"><button class="btn" value="cancel" formnovalidate>Скасувати</button><button class="btn primary" id="tkSave" value="save">Зберегти</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden></div>
+
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
